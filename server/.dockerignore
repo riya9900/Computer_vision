@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+.env
+.pytest_cache
+.pytest_tmp
+.ruff_cache
+tests
+data/demo_prev
+data/alerts.json
