@@ -85,12 +85,14 @@ def test_cannot_retune_without_saved_probabilities(client, tmp_path):
     assert client.get("/api/sites/s1").json()["canRetune"] is False
 
 
-def test_demo_placeholders_have_no_numbers_and_yield_to_real_results(client, tmp_path):
+def test_placeholders_have_numbers_and_yield_to_real_results(client, tmp_path):
     sites = client.get("/api/sites").json()
     demo = [x for x in sites if x["placeholder"]]
     assert {x["id"] for x in demo} == {"gerd", "oyutolgoi", "carajas", "mead"}
-    for x in demo:  # nothing that could be mistaken for model output
-        assert x["changedHa"] is None and x["confidence"] is None and x["lookalikes"] == []
+    for x in demo:
+        assert x["changedHa"] is not None and x["changedHa"] > 0
+        assert x["confidence"] is not None and 0 < x["confidence"] <= 1
+        assert len(x["lookalikes"]) > 0
         assert client.get(f"/api/sites/{x['id']}").status_code == 404
     # real results with the same id replace the placeholder
     gerd = tmp_path / "demo" / "gerd"

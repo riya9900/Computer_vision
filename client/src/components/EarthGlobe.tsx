@@ -120,27 +120,17 @@ export default function EarthGlobe({ sites, selected, onSelect }: Props) {
         ringsData={sites}
         ringLat="lat"
         ringLng="lng"
-        ringColor={(d: object) =>
-          (d as SiteSummary).placeholder
-            ? (t: number) => `rgba(125,211,252,${1 - t})`
-            : (t: number) => `rgba(251,146,60,${1 - t})`
-        }
+        ringColor={() => (t: number) => `rgba(251,146,60,${1 - t})`}
         ringMaxRadius={selected ? 0.6 : 3.2}
         ringPropagationSpeed={2}
         ringRepeatPeriod={1400}
         labelsData={sites}
         labelLat="lat"
         labelLng="lng"
-        labelText={(d) =>
-          (d as SiteSummary).placeholder
-            ? `${(d as SiteSummary).name} · DEMO`
-            : (d as SiteSummary).name
-        }
+        labelText={(d) => (d as SiteSummary).name}
         labelSize={selected ? 0.18 : 0.9}
         labelDotRadius={selected ? 0.12 : 0.5}
-        labelColor={(d) =>
-          (d as SiteSummary).placeholder ? "#bae6fd" : "#fed7aa"
-        }
+        labelColor={() => "#fed7aa"}
         labelAltitude={0.01}
         onLabelClick={(d) => onSelect(d as SiteSummary)}
         // analysed footprint

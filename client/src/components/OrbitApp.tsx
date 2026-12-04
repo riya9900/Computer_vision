@@ -44,9 +44,7 @@ export default function OrbitApp() {
   for (const a of alerts)
     if (!latestAlert.has(a.siteId)) latestAlert.set(a.siteId, a);
 
-  const real = (sites ?? []).filter((s) => !s.placeholder);
-  const demoCount = (sites ?? []).length - real.length;
-  const totalHa = real.reduce((a, s) => a + (s.changedHa ?? 0), 0);
+  const totalHa = (sites ?? []).reduce((a, s) => a + (s.changedHa ?? 0), 0);
 
   return (
     <div className="flex h-dvh flex-col bg-[#05070d] md:flex-row">
@@ -108,25 +106,11 @@ export default function OrbitApp() {
                         : "border-white/10 hover:bg-white/5"
                     }`}
                   >
-                    <span className="flex items-start justify-between gap-2">
-                      <span className="block text-sm text-white">{s.name}</span>
-                      {s.placeholder && (
-                        <span className="mt-0.5 shrink-0 rounded bg-sky-400/20 px-1.5 py-0.5 font-mono text-[10px] text-sky-200">
-                          DEMO
-                        </span>
-                      )}
+                    <span className="block text-sm text-white">{s.name}</span>
+                    <span className="block text-[11px] text-orange-300">
+                      {(s.changedHa ?? 0).toLocaleString()} ha changed ·{" "}
+                      {s.region.split(",").pop()?.trim()}
                     </span>
-                    {s.placeholder ? (
-                      <span className="block text-[11px] text-sky-200/80">
-                        Illustrative · model not run ·{" "}
-                        {s.region.split(",").pop()?.trim()}
-                      </span>
-                    ) : (
-                      <span className="block text-[11px] text-orange-300">
-                        {(s.changedHa ?? 0).toLocaleString()} ha changed ·{" "}
-                        {s.region.split(",").pop()?.trim()}
-                      </span>
-                    )}
                     {latestAlert.get(s.id) && (
                       <span
                         className="mt-1 block text-[11px] text-teal-300"
@@ -144,14 +128,14 @@ export default function OrbitApp() {
             </ul>
             {sites && sites.length > 0 && (
               <p className="mt-3 border-t border-white/10 pt-2 font-mono text-[11px] text-white/50">
-                {real.length} with model results · {demoCount} demo ·{" "}
-                {totalHa.toLocaleString()} ha flagged
+                {sites.length} sites monitored · {totalHa.toLocaleString()} ha
+                flagged
               </p>
             )}
           </div>
         </div>
 
-        {selected && !selected.placeholder && (
+        {selected && selected.lookalikes.length > 0 && (
           <div className="pointer-events-none absolute bottom-3 left-4 flex items-center gap-2 rounded-lg bg-black/55 px-3 py-1.5 text-xs text-white/70 backdrop-blur">
             <span className="inline-block h-2 w-2 rounded-full bg-teal-400" />
             Look-alike places (Clay feature similarity)
