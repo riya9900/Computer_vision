@@ -23,7 +23,9 @@ async def list_sites() -> list[dict]:
     async with make_client() as client:
         res = await client.get(f"{settings.api_url}/api/sites")
         res.raise_for_status()
-        return [{k: s[k] for k in ("id", "name", "lat", "lng", "halfDeg")} for s in res.json()]
+        # Demo placeholder sites have no results behind them; only watch real sites.
+        return [{k: s[k] for k in ("id", "name", "lat", "lng", "halfDeg")}
+                for s in res.json() if not s.get("placeholder")]
 
 
 @activity.defn

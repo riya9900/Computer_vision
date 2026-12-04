@@ -90,3 +90,11 @@ async def test_workflow_alerts_only_sites_with_new_scenes():
                                                 id=f"wf-{uuid.uuid4()}", task_queue="t")
     assert out["sitesChecked"] == 2 and out["sitesWithNewScenes"] == ["s1"]
     assert alerts == ["s1"]
+
+
+async def test_list_sites_skips_demo_placeholders(monkeypatch):
+    rows = [{"id": "a", "name": "A", "lat": 1, "lng": 2, "halfDeg": 0.1, "placeholder": False},
+            {"id": "d", "name": "Demo", "lat": 3, "lng": 4, "halfDeg": 0.1, "placeholder": True}]
+    mock_http(monkeypatch, lambda r: httpx.Response(200, json=rows))
+    out = await ActivityEnvironment().run(activities.list_sites)
+    assert [s["id"] for s in out] == ["a"]

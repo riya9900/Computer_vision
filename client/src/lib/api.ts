@@ -15,10 +15,13 @@ export type SiteSummary = {
   halfDeg: number;
   fromClass: string | null;
   toClass: string | null;
-  changedHa: number;
-  confidence: number;
+  changedHa: number | null; // null for demo placeholder sites (the model has not been run)
+  confidence: number | null;
   started: number | null;
   lookalikes: Lookalike[];
+  /** true = illustrative demo site: real photos, but no model results */
+  placeholder: boolean;
+  note?: string;
 };
 
 export type ModelResult = {

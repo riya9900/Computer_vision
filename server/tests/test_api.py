@@ -39,7 +39,7 @@ def client(tmp_path, monkeypatch):
 def test_health_and_sites(client):
     assert client.get("/health").json()["sites"] == 1
     sites = client.get("/api/sites").json()
-    assert sites[0]["id"] == "s1" and sites[0]["changedHa"] == 4.0
+    assert sites[0]["id"] == "s1" and sites[0]["changedHa"] == 4.0 and sites[0]["placeholder"] is False
 
 
 def test_unknown_site_and_path_tricks(client):
@@ -83,3 +83,20 @@ def test_alerts_need_the_worker_token(client, monkeypatch):
 def test_cannot_retune_without_saved_probabilities(client, tmp_path):
     (tmp_path / "demo" / "s1" / "prob_siamese_unet_2023.png").unlink()
     assert client.get("/api/sites/s1").json()["canRetune"] is False
+
+
+def test_demo_placeholders_have_no_numbers_and_yield_to_real_results(client, tmp_path):
+    sites = client.get("/api/sites").json()
+    demo = [x for x in sites if x["placeholder"]]
+    assert {x["id"] for x in demo} == {"gerd", "oyutolgoi", "carajas", "mead"}
+    for x in demo:  # nothing that could be mistaken for model output
+        assert x["changedHa"] is None and x["confidence"] is None and x["lookalikes"] == []
+        assert client.get(f"/api/sites/{x['id']}").status_code == 404
+    # real results with the same id replace the placeholder
+    gerd = tmp_path / "demo" / "gerd"
+    gerd.mkdir()
+    meta = json.loads((tmp_path / "demo" / "s1" / "meta.json").read_text())
+    (gerd / "meta.json").write_text(json.dumps({**meta, "id": "gerd", "name": "Real GERD"}))
+    after = {x["id"]: x for x in client.get("/api/sites").json()}
+    assert after["gerd"]["placeholder"] is False and after["gerd"]["name"] == "Real GERD"
+    assert len([x for x in after.values() if x["placeholder"]]) == 3

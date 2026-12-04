@@ -11,6 +11,7 @@ Watches the Earth from space and shows where land has changed (a new mine, a fil
 | Siamese U-Net change detector (trained from scratch on OSCD) | real, scored below |
 | Frozen Clay + our conv head / linear probe, EuroSAT land-cover head | real, scored below |
 | Change masks, hectares, "from → to", look-alike places on the 4 demo sites | real model output on real Sentinel-2 (2018 vs 2023) |
+| Four extra "DEMO" sites on the globe (Ethiopian dam reservoir, Oyu Tolgoi mine, Carajás mine, Lake Mead) | illustrative only: real 2018 vs 2023 satellite photos, but the model has **not** been run on them, so they show no numbers and are badged DEMO. They are replaced automatically when real results with the same id are exported |
 | Weekly worker | real: finds new Sentinel-2 scenes per site and raises alerts. It does **not** re-run the model; that needs a GPU (see limits) |
 | Site "report" button | templated text built from the numbers above, not a language model |
 

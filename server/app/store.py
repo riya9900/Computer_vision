@@ -42,7 +42,7 @@ def summary(meta: dict) -> dict:
         "fromClass": meta["fromClass"], "toClass": meta["toClass"],
         "changedHa": primary["timeline"][-1]["changedHa"],
         "confidence": primary["confidence"], "started": primary["started"],
-        "lookalikes": meta["lookalikes"],
+        "lookalikes": meta["lookalikes"], "placeholder": False,
     }
 
 

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from . import store
 from .config import settings
+from .placeholders import placeholder_summaries
 
 app = FastAPI(title="OrbitWatch API")
 app.add_middleware(
@@ -24,7 +25,9 @@ def health() -> dict[str, object]:
 
 @app.get("/api/sites")
 def list_sites() -> list[dict]:
-    return [store.summary(store.load_site(i)) for i in store.site_ids()]
+    real = [store.summary(store.load_site(i)) for i in store.site_ids()]
+    # Demo placeholders (real photos, no model results) fill the globe; real results replace them by id.
+    return real + placeholder_summaries({r["id"] for r in real})
 
 
 @app.get("/api/sites/{site_id}")
